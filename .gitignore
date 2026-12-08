@@ -1,0 +1,9 @@
+# Secrets locaux : jamais sur GitHub
+.env
+*.env.local
+
+# Systèmes et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
