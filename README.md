@@ -38,3 +38,4 @@ Arrêter : `docker compose down` (ajouter `-v` pour effacer aussi les données).
 - **SQL Server ne démarre pas** : le mot de passe doit contenir au moins 8 caractères avec majuscule, minuscule, chiffre et symbole. Il demande aussi environ 2 Go de mémoire pour Docker.
 
 Plus tard : Prometheus + Grafana (monitoring), manifests Kubernetes, déploiement AWS.
+Test des règles GitHub (UF-33) — à supprimer
