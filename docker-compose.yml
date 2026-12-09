@@ -71,8 +71,10 @@ services:
       retries: 10
 
   # ML Pipeline : stockage des modèles, compatible S3 (console : http://localhost:9001)
+  # minio/minio n'existe plus sur Docker Hub depuis octobre 2025 : on utilise l'image de Chainguard.
   minio:
-    image: minio/minio:latest
+    image: cgr.dev/chainguard/minio:latest
+    user: root   # l'image tourne par défaut sans droits d'écriture sur le volume /data
     command: server /data --console-address ":9001"
     ports: ["9000:9000", "9001:9001"]
     environment:
