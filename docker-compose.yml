@@ -82,6 +82,39 @@ services:
       MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
     volumes: [minio-data:/data]
 
+  # ---------- Services de la mission 1 (UF-47) ----------
+  # Construits depuis les dépôts clonés À CÔTÉ de celui-ci :
+  #   Urgence-Flow/
+  #   ├── urgenceflow-infra/   (ce dépôt)
+  #   ├── auth-service/
+  #   └── gateway/
+
+  # Auth : connexion, rôles, jetons JWT (Swagger : http://localhost:5001/swagger)
+  auth-service:
+    build: ../auth-service
+    ports: ["5001:8080"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development   # crée aussi les comptes de démo
+      ConnectionStrings__AuthDb: "Server=sqlserver,1433;Database=urgenceflow_auth;User Id=sa;Password=${SQLSERVER_SA_PASSWORD};TrustServerCertificate=True"
+      Jwt__Key: ${JWT_KEY}
+      Jwt__Issuer: urgenceflow-auth
+      Jwt__Audience: urgenceflow
+      Jwt__ExpirationMinutes: "60"
+    depends_on: [sqlserver]
+    restart: on-failure   # SQL Server met quelques secondes à démarrer
+
+  # Gateway : point d'entrée unique du front (http://localhost:5084/health)
+  gateway:
+    build: ../gateway
+    ports: ["5084:8080"]
+    environment:
+      Jwt__Key: ${JWT_KEY}
+      Jwt__Issuer: urgenceflow-auth
+      Jwt__Audience: urgenceflow
+      ReverseProxy__Clusters__cluster-auth__Destinations__auth-1__Address: http://auth-service:8080/
+    depends_on: [auth-service]
+    restart: on-failure
+
 volumes:
   rabbitmq-data:
   sqlserver-data:
