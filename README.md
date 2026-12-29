@@ -1,6 +1,6 @@
 # urgenceflow-infra — Infrastructure commune
 
-Ce dépôt lance, en une commande, tout ce dont les services d'UrgenceFlow ont besoin en local : le bus de messages et les bases de données.
+Ce dépôt lance, en une commande, tout ce dont les services d'UrgenceFlow ont besoin en local : le bus de messages, les bases de données et les services déjà prêts (mission 1 : auth-service et gateway).
 
 | Service | Utilisé par | Port | Interface web |
 |---|---|---|---|
@@ -11,16 +11,22 @@ Ce dépôt lance, en une commande, tout ce dont les services d'UrgenceFlow ont b
 | MongoDB | Forecast, Simulation | 27017 | — |
 | Redis | Dashboard, cache du jumeau | 6379 | — |
 | MinIO | ML Pipeline (modèles) | 9000 | http://localhost:9001 |
+| **auth-service** | connexion, rôles, JWT | 5001 | http://localhost:5001/swagger |
+| **gateway** | point d'entrée du front | 5084 | http://localhost:5084/health |
 
 ## Lancer en 3 commandes
 
 Prérequis : Docker Desktop installé et démarré.
 
+Les dépôts `auth-service` et `gateway` doivent être clonés **dans le même dossier** que celui-ci (ex. `C:\Urgence-Flow\`).
+
 ```bash
 git clone https://github.com/urgenceflow-pfa/urgenceflow-infra.git && cd urgenceflow-infra
 cp .env.example .env        # sous Windows PowerShell : copy .env.example .env
-docker compose up -d
+docker compose up -d --build
 ```
+
+Test de la mission 1 : `curl -i http://localhost:5084/api/v1/users` doit répondre **401** (pas de jeton).
 
 Vérifier : `docker compose ps` (tous les services doivent être *running* ou *healthy*), puis ouvrir http://localhost:15672 et se connecter avec `RABBITMQ_USER` / `RABBITMQ_PASSWORD` du fichier `.env`.
 
